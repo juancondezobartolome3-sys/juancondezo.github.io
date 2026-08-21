@@ -331,19 +331,18 @@ setTimeout(ocultarTitulo, 10000);
 
 
 
-document.addEventListener('click', (e) => {
-  const numParticulas = 8;
+
+let ultimoRastro = 0;
+
+function lanzarChispas(x, y) {
+  const numParticulas = 8; // Misma cantidad del diseño original
   
   for (let i = 0; i < numParticulas; i++) {
     const chispa = document.createElement('div');
     chispa.className = 'spark';
     document.body.appendChild(chispa);
 
-    // Posición del clic
-    const x = e.clientX;
-    const y = e.clientY;
-
-    // Ángulo y distancia aleatorios para cada chispa
+    // Mismos cálculos de dispersión y rotación
     const destinationX = (Math.random() - 0.5) * 120;
     const destinationY = (Math.random() - 0.5) * 120;
     const rotacion = Math.random() * 360;
@@ -354,9 +353,26 @@ document.addEventListener('click', (e) => {
     chispa.style.setProperty('--dy', `${destinationY}px`);
     chispa.style.setProperty('--rot', `${rotacion}deg`);
 
-    // Limpiar el DOM al terminar la animación
+    // Limpieza exacta tras 800ms
     setTimeout(() => {
       chispa.remove();
     }, 800);
+  }
+}
+
+// Clic puntual (Mouse o Touch)
+document.addEventListener('pointerdown', (e) => {
+  lanzarChispas(e.clientX, e.clientY);
+});
+
+// Deslizamiento de dedo/mouse
+document.addEventListener('pointermove', (e) => {
+  if (e.buttons > 0) {
+    const ahora = Date.now();
+    // Emite la ráfaga exacta cada 60ms para no saturar la pantalla
+    if (ahora - ultimoRastro > 60) {
+      lanzarChispas(e.clientX, e.clientY);
+      ultimoRastro = ahora;
+    }
   }
 });
